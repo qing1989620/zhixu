@@ -4,7 +4,9 @@ import PageShell from './ui/PageShell'
 import Card from './ui/Card'
 import PrimaryButton from './ui/PrimaryButton'
 import DemoNote from './ui/DemoNote'
-import { CheckIcon, CrossIcon } from './ui/icons'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
+import { CheckIcon, CrossIcon, ArrowRightIcon } from './ui/icons'
 
 const RollingCounter = ({ target, label, suffix = '%', duration = 1.5, delay = 0, decimals }) => {
   const [value, setValue] = useState(0)
@@ -75,7 +77,7 @@ const PillarCard = ({ number, title, description, delay }) => (
     transition={{ delay, duration: 0.5 }}
     className="zx-card p-6"
   >
-    <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold mb-3">
+    <div className="w-10 h-10 rounded-zx-sm bg-zx-brand text-white flex items-center justify-center text-lg font-bold mb-3 shadow-zx-brand">
       {number}
     </div>
     <h4 className="text-base font-bold text-zx-primary mb-2">{title}</h4>
@@ -88,8 +90,8 @@ export default function Scene3_Compare() {
   const [showPillars, setShowPillars] = useState(false)
 
   useEffect(() => {
-    const t1 = setTimeout(() => setShowLVR(true), 500)
-    const t2 = setTimeout(() => setShowPillars(true), 2500)
+    const t1 = setTimeout(() => setShowLVR(true), 200)
+    const t2 = setTimeout(() => setShowPillars(true), 1200)
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [])
 
@@ -97,16 +99,22 @@ export default function Scene3_Compare() {
     <PageShell>
       <div className="w-full">
         {/* 标题 */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-10"
-        >
-          <h2 className="text-2xl font-bold text-zx-primary">效果对比</h2>
-          <p className="text-sm text-zx-muted mt-2">
-            同一个学生、同一道题，两种AI的不同路径
-          </p>
-        </motion.div>
+        <SceneHeader
+          align="center"
+          pill="效果对比"
+          title="同一个学生，同一道题，两种路径"
+          subtitle="逻辑可信性 vs 个人专属，知序给出两个承诺。"
+        />
+
+        {/* LVR 说明占位卡（showLVR 前避免空白） */}
+        {!showLVR && (
+          <div className="zx-card p-6 mb-8">
+            <div className="text-xs font-semibold text-zx-brandActive mb-2">LVR · 逻辑漏洞率</div>
+            <p className="text-sm text-zx-secondary leading-relaxed">
+              一条学习路径中，跨级跳跃、先修缺失等逻辑断裂的比例。越低越可信。正在加载数据…
+            </p>
+          </div>
+        )}
 
         {/* 上半：逻辑可信性对比 */}
         <AnimatePresence>
@@ -150,7 +158,7 @@ export default function Scene3_Compare() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 1.2 }}
-                className="mt-8 bg-white rounded-2xl border border-zx-border p-8 shadow-sm"
+                className="mt-8 zx-card p-8"
               >
                 <div className="text-center text-sm text-zx-muted mb-5">逻辑漏洞率 (LVR) 对比</div>
                 <div className="grid grid-cols-2 gap-8 max-w-md mx-auto">
@@ -168,7 +176,7 @@ export default function Scene3_Compare() {
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 2 }}
-                      className="text-xs text-green-600 font-medium mt-1"
+                      className="text-xs text-zx-success font-medium mt-1"
                     >
                       降低 99.98%
                     </motion.span>
@@ -210,15 +218,23 @@ export default function Scene3_Compare() {
                 当前演示只展示一个高度简化的学习路径案例。真实产品中，知序会结合笔记、错题、上传资料、知识图谱、学习分析、智能提醒和长期追踪，形成更完整的个人知识系统。
               </DemoNote>
 
+              {/* 品牌定调结论卡 */}
+              <SceneConclusion
+                className="mt-8"
+                title="知序的承诺"
+              >
+                路径是逻辑可信的（LVR 0.004%），路径是属于你的（实时画像）——不是猜得更准，是路径对了，而且是你自己的路径。
+              </SceneConclusion>
+
               {/* 底部 CTA */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1 }}
-                className="mt-10 text-center"
+                className="mt-8 text-center"
               >
-                <div className="inline-flex items-center gap-2 px-5 py-2 bg-blue-50 rounded-full text-blue-700 text-sm font-medium mb-6">
-                  不是猜得更准，是路径对了，而且是你自己的路径。
+                <div className="inline-flex items-center gap-2 px-5 py-2 bg-zx-brandSoft rounded-full text-zx-brandActive text-sm font-medium mb-6">
+                  两个承诺 · 一个答案
                 </div>
                 <div>
                   <PrimaryButton

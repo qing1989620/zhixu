@@ -3,7 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { socraticQuestion, matchAnswer } from '../data/socratesRules'
 import PageShell from './ui/PageShell'
 import Card from './ui/Card'
-import { CheckIcon, CrossIcon, AlertIcon, LockIcon } from './ui/icons'
+import PrimaryButton from './ui/PrimaryButton'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
+import { CheckIcon, CrossIcon, AlertIcon, LockIcon, ArrowRightIcon } from './ui/icons'
 
 // 先修链路（自顶向下：目标 → ... → 当前缺口 → 已掌握地基）
 const prereqChain = [
@@ -112,18 +115,15 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
 
   return (
     <PageShell>
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-2">
-          <span className="w-7 h-7 rounded-full bg-zx-brand text-white text-xs font-bold flex items-center justify-center">2/3</span>
-          <span className="text-sm text-zx-secondary">苏格拉底追问</span>
-        </span>
-        <h2 className="text-[28px] font-bold text-zx-primary leading-tight mt-4">
-          知序不直接给答案，而是<span className="text-zx-brand">先定位缺口</span>
-        </h2>
-        <p className="text-sm text-zx-secondary mt-2">
-          通过苏格拉底式追问，判断学生到底是不懂题目，还是前置知识没有打通。
-        </p>
-      </div>
+      <SceneHeader
+        step={2}
+        total={3}
+        subtitle="苏格拉底追问"
+        title={<>知序不直接给答案，而是<span className="text-zx-brand">先定位缺口</span></>}
+      />
+      <p className="text-sm text-zx-secondary -mt-4 mb-6">
+        通过苏格拉底式追问，判断学生到底是不懂题目，还是前置知识没有打通。
+      </p>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* 左侧：当前诊断焦点 */}
@@ -149,10 +149,8 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
           style={{ minHeight: '480px' }}
         >
           {/* 对话头部 */}
-          <div className="px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center text-sm font-bold">
-              知
-            </div>
+          <div className="px-5 py-3 bg-gradient-to-r from-zx-brand to-zx-brandEnd text-white flex items-center gap-2">
+            <img src="/logo.png" alt="知序" className="w-8 h-8 rounded-lg object-contain bg-white/20 p-0.5" />
             <div>
               <div className="text-sm font-semibold">知序</div>
               <div className="text-xs text-white/70">苏格拉底式引导 · 不给答案</div>
@@ -167,20 +165,28 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
                 animate={{ opacity: 1 }}
                 className="flex flex-col items-center justify-center h-full text-center"
               >
+                {/* 苏格拉底式引导 · 三要点说明（填充 intro 留白） */}
+                <div className="w-full space-y-2 mb-5 text-left">
+                  {[
+                    ['不给答案', '知序永远不会直接输出解题答案'],
+                    ['问对问题', '问一个更基础的问题，让你自己推导'],
+                    ['自己补缺', '只有自己推导出的结论，才会真正留下'],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex gap-2 text-xs">
+                      <span className="font-semibold text-zx-brand shrink-0">{k}</span>
+                      <span className="text-zx-secondary">{v}</span>
+                    </div>
+                  ))}
+                </div>
                 <p className="text-sm text-zx-muted mb-4">
                   知序不会直接给答案。它会问一个更基础的问题，让你自己推导。
                 </p>
-                <button
-                  onClick={handleStart}
-                  className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium
-                             hover:bg-blue-700 transition-all duration-200
-                             shadow-lg shadow-blue-600/20 active:scale-95"
-                >
+                <PrimaryButton variant="gradient" onClick={handleStart}>
                   开始追问
-                </button>
+                </PrimaryButton>
                 <button
                   onClick={handleSkip}
-                  className="mt-3 text-xs text-gray-400 hover:text-gray-500 transition-colors"
+                  className="mt-3 text-xs text-zx-muted hover:text-zx-secondary transition-colors"
                 >
                   {socraticQuestion.skipText}
                 </button>
@@ -198,12 +204,12 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
                 >
                   <div className={`max-w-[85%] px-4 py-2.5 rounded-2xl ${
                     msg.role === 'user'
-                      ? 'bg-blue-600 text-white rounded-br-md'
+                      ? 'bg-gradient-to-br from-zx-brand to-zx-brandEnd text-white rounded-br-md'
                       : msg.type === 'correct'
-                        ? 'bg-green-50 border border-green-200 text-green-800 rounded-bl-md'
+                        ? 'bg-zx-successSoft border border-zx-success/20 text-zx-success rounded-bl-md'
                         : msg.type === 'wrong'
-                          ? 'bg-red-50 border border-red-200 text-red-800 rounded-bl-md'
-                          : 'bg-gray-50 border border-gray-200 text-zx-primary rounded-bl-md'
+                          ? 'bg-zx-dangerSoft border border-zx-danger/20 text-zx-danger rounded-bl-md'
+                          : 'bg-zx-surfaceSoft border border-zx-border text-zx-primary rounded-bl-md'
                   }`}>
                     <p className="text-sm leading-relaxed">{msg.text}</p>
                     <div className="text-xs mt-1 opacity-60">
@@ -233,7 +239,7 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder="输入你的思考…（没有「给答案」按钮）"
-                    className="flex-1 px-4 py-2.5 bg-gray-50 border border-zx-border rounded-xl
+                    className="flex-1 px-4 py-2.5 bg-zx-bgSubtle border border-zx-border rounded-zx-sm
                                text-sm focus:outline-none focus:border-zx-brand focus:ring-2
                                focus:ring-zx-brandSoft transition-all duration-200"
                   />
@@ -253,7 +259,7 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
                   </p>
                   <button
                     onClick={handleSkip}
-                    className="text-xs text-gray-400 hover:text-gray-500 transition-colors"
+                    className="text-xs text-zx-muted hover:text-zx-secondary transition-colors"
                   >
                     跳过演示
                   </button>
@@ -262,7 +268,7 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
             )}
           </AnimatePresence>
 
-          {/* 答对后操作 */}
+          {/* 答对后提示 */}
           <AnimatePresence>
             {(phase === 'correct' || phase === 'skipped') && (
               <motion.div
@@ -270,24 +276,35 @@ export default function Scene2_Socratic({ onAdvance, onCorrectAnswer }) {
                 animate={{ opacity: 1, y: 0 }}
                 className="border-t border-zx-border p-4 text-center"
               >
-                {phase === 'correct' && (
-                  <p className="text-sm text-green-600 font-medium mb-3">
+                {phase === 'correct' ? (
+                  <p className="text-sm text-zx-success font-medium">
                     答对了！安培力方向判断这个基础打扎实了。
                   </p>
+                ) : (
+                  <p className="text-sm text-zx-muted font-medium">
+                    已跳过追问演示。
+                  </p>
                 )}
-                <button
-                  onClick={onAdvance}
-                  className="px-8 py-3 bg-blue-600 text-white rounded-xl font-medium
-                             hover:bg-blue-700 transition-all duration-200
-                             shadow-lg shadow-blue-600/20 active:scale-95"
-                >
-                  查看画像更新 →
-                </button>
               </motion.div>
             )}
           </AnimatePresence>
         </Card>
       </div>
+
+      {/* 结论卡 + CTA（答对/跳过后） */}
+      {(phase === 'correct' || phase === 'skipped') && (
+        <SceneConclusion
+          className="mt-8"
+          title="苏格拉底式的价值"
+          action={
+            <PrimaryButton variant="gradient" onClick={onAdvance}>
+              查看画像更新 <ArrowRightIcon className="w-4 h-4" />
+            </PrimaryButton>
+          }
+        >
+          苏格拉底式追问不给答案，只问对问题——缺口由学生自己补上，理解才真实可复用。
+        </SceneConclusion>
+      )}
     </PageShell>
   )
 }

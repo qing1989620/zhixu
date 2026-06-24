@@ -1,17 +1,21 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { statusColor, STATUS_HEX } from '../data/graphData'
 import PageShell from './ui/PageShell'
 import Card from './ui/Card'
 import PrimaryButton from './ui/PrimaryButton'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
+import DemoBadge from './ui/DemoBadge'
 import { ArrowRightIcon } from './ui/icons'
 
-// 节点数据
+// 节点数据（颜色由 statusColor 派生，不再内联 hex）
 const initialNodes = [
-  { id: 'force_analysis', label: '受力分析',       status: 'ok',     color: '#22C55E', x: 0, y: 0 },
-  { id: 'ampere_force',   label: '安培力方向判断',  status: 'failed', color: '#EF4444', x: 0, y: 0 },
-  { id: 'lenz_law',       label: '楞次定律',        status: 'failed', color: '#EF4444', x: 0, y: 0 },
-  { id: 'faraday',        label: '法拉第定律',      status: 'weak',   color: '#F59E0B', x: 0, y: 0 },
-  { id: 'em_induction',   label: '电磁感应',        status: 'weak',   color: '#F59E0B', x: 0, y: 0 },
+  { id: 'force_analysis', label: '受力分析',       status: 'ok',     x: 0, y: 0 },
+  { id: 'ampere_force',   label: '安培力方向判断',  status: 'failed', x: 0, y: 0 },
+  { id: 'lenz_law',       label: '楞次定律',        status: 'failed', x: 0, y: 0 },
+  { id: 'faraday',        label: '法拉第定律',      status: 'weak',   x: 0, y: 0 },
+  { id: 'em_induction',   label: '电磁感应',        status: 'weak',   x: 0, y: 0 },
 ]
 
 // 旧路径
@@ -48,7 +52,7 @@ const RollingNumber = ({ from, to, duration = 1.2 }) => {
 
   return (
     <motion.span
-      className="text-3xl font-bold text-green-600 font-mono"
+      className="text-3xl font-bold text-zx-success font-mono"
       animate={{ scale: [1, 1.1, 1] }}
       transition={{ duration: 0.3, delay: 0.5 }}
     >
@@ -59,7 +63,7 @@ const RollingNumber = ({ from, to, duration = 1.2 }) => {
 
 const PathColumn = ({ title, path, isNew, showReason }) => (
   <div className="space-y-3">
-    <h4 className={`text-xs font-semibold uppercase tracking-wide ${isNew ? 'text-blue-600' : 'text-gray-500'}`}>
+    <h4 className={`text-xs font-semibold uppercase tracking-wide ${isNew ? 'text-zx-brand' : 'text-zx-secondary'}`}>
       {title}
     </h4>
     <div className="space-y-2">
@@ -69,24 +73,24 @@ const PathColumn = ({ title, path, isNew, showReason }) => (
           initial={{ opacity: 0, x: isNew ? 10 : -10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 1.8 + i * 0.2 }}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs border ${
+          className={`flex items-center gap-2 px-3 py-2 rounded-zx-sm text-xs border ${
             step.done
-              ? 'bg-green-50 border-green-200'
+              ? 'bg-zx-successSoft border-zx-success/20'
               : isNew
-                ? 'bg-blue-50 border-blue-200'
-                : 'bg-gray-50 border-gray-200'
+                ? 'bg-zx-brandSoft border-zx-brand/20'
+                : 'bg-zx-surfaceSoft border-zx-border'
           }`}
         >
           <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
             step.done
-              ? 'bg-green-500 text-white'
+              ? 'bg-zx-success text-white'
               : isNew
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-400 text-white'
+                ? 'bg-zx-brand text-white'
+                : 'bg-zx-muted text-white'
           }`}>
             {step.done ? '✓' : step.step}
           </span>
-          <span className={`${step.done ? 'text-green-700 line-through' : isNew ? 'text-blue-800 font-medium' : 'text-gray-600'}`}>
+          <span className={`${step.done ? 'text-zx-success line-through' : isNew ? 'text-zx-brandActive font-medium' : 'text-zx-secondary'}`}>
             {step.label}
           </span>
           {step.reason && showReason && (
@@ -94,7 +98,7 @@ const PathColumn = ({ title, path, isNew, showReason }) => (
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.5 }}
-              className="text-[10px] text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded ml-auto whitespace-nowrap"
+              className="text-[10px] text-zx-brand bg-zx-brandSoft px-1.5 py-0.5 rounded ml-auto whitespace-nowrap"
             >
               {step.reason}
             </motion.span>
@@ -114,7 +118,7 @@ export default function Scene2_ProfileUpdate({ onNext }) {
     const t0 = setTimeout(() => {
       // 安培力节点红变绿
       setNodes(prev => prev.map(n =>
-        n.id === 'ampere_force' ? { ...n, status: 'ok', color: '#22C55E' } : n
+        n.id === 'ampere_force' ? { ...n, status: 'ok' } : n
       ))
       setPhase(1)
     }, 600)
@@ -128,14 +132,26 @@ export default function Scene2_ProfileUpdate({ onNext }) {
 
   return (
     <PageShell>
-      <div className="mb-6">
-        {/* 步骤指示器 */}
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
-            3/3
-          </span>
-          <span className="text-sm text-zx-muted">画像实时更新 + 路径重新规划</span>
-        </div>
+      <SceneHeader
+        step={3}
+        total={3}
+        subtitle="画像实时更新 + 路径重新规划"
+        title="画像实时更新，路径立刻重算"
+      />
+
+      {/* 三阶段进度指示（随 phase 推进高亮，避免早期阶段留白） */}
+      <div className="flex items-center gap-2 mb-6 text-xs">
+        {['图谱更新', '置信度跳变', '路径重规划'].map((label, i) => (
+          <div key={label} className="flex items-center gap-2">
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center font-bold ${
+              phase > i ? 'bg-zx-success text-white' : phase === i ? 'bg-zx-brand text-white' : 'bg-zx-surfaceSoft text-zx-muted'
+            }`}>
+              {phase > i ? '✓' : i + 1}
+            </span>
+            <span className={phase >= i ? 'text-zx-primary font-medium' : 'text-zx-muted'}>{label}</span>
+            {i < 2 && <span className="w-6 h-px bg-zx-border mx-1" />}
+          </div>
+        ))}
       </div>
 
       {/* 三列并排 */}
@@ -164,13 +180,13 @@ export default function Scene2_ProfileUpdate({ onNext }) {
               >
                 <motion.div
                   className="w-3 h-3 rounded-full shrink-0"
-                  animate={{ backgroundColor: node.color }}
+                  animate={{ backgroundColor: statusColor[node.status] }}
                   transition={{ duration: 0.5 }}
                 />
                 <span className="text-sm text-zx-primary flex-1">{node.label}</span>
                 <motion.span
                   className="text-xs font-medium"
-                  animate={{ color: node.color }}
+                  animate={{ color: statusColor[node.status] }}
                   transition={{ duration: 0.5 }}
                 >
                   {node.status === 'ok' ? '✓' : node.status === 'failed' ? '✗' : '!'}
@@ -185,10 +201,14 @@ export default function Scene2_ProfileUpdate({ onNext }) {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: [0, 0.3, 0] }}
                 transition={{ duration: 1.5, delay: 0.3 }}
-                className="mt-4 h-1 bg-gradient-to-r from-green-400 via-green-300 to-transparent rounded-full"
+                className="mt-4 h-1 bg-gradient-to-r from-zx-success via-zx-success/60 to-transparent rounded-full"
               />
             )}
           </AnimatePresence>
+          {/* 列 caption：该列发生了什么 */}
+          <div className={`mt-4 text-xs ${phase >= 1 ? 'text-zx-secondary' : 'text-zx-muted'}`}>
+            {phase >= 1 ? '安培力方向判断由缺口转为已掌握' : '等待追问结果回写…'}
+          </div>
         </Card>
 
         {/* 列二：画像置信度跳变 */}
@@ -212,7 +232,7 @@ export default function Scene2_ProfileUpdate({ onNext }) {
                   exit={{ opacity: 0 }}
                   className="text-center"
                 >
-                  <span className="text-3xl font-bold text-red-500 font-mono">23%</span>
+                  <span className="text-3xl font-bold text-zx-danger font-mono">23%</span>
                 </motion.div>
               ) : (
                 <motion.div
@@ -227,7 +247,7 @@ export default function Scene2_ProfileUpdate({ onNext }) {
             </AnimatePresence>
 
             {/* 跳变动画条 */}
-            <div className="w-full max-w-xs mt-4 h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div className="w-full max-w-xs mt-4 h-2 bg-zx-surfaceSoft rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: '23%' }}
                 animate={{ width: phase >= 2 ? '81%' : '23%' }}
@@ -235,8 +255,8 @@ export default function Scene2_ProfileUpdate({ onNext }) {
                 className="h-full rounded-full"
                 style={{
                   background: phase >= 2
-                    ? 'linear-gradient(90deg, #EF4444, #F59E0B, #22C55E)'
-                    : '#EF4444'
+                    ? `linear-gradient(90deg, ${STATUS_HEX.danger}, ${STATUS_HEX.warning}, ${STATUS_HEX.success})`
+                    : STATUS_HEX.danger
                 }}
               />
             </div>
@@ -246,12 +266,16 @@ export default function Scene2_ProfileUpdate({ onNext }) {
                 <motion.p
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="text-xs text-green-600 mt-3 font-medium"
+                  className="text-xs text-zx-success mt-3 font-medium"
                 >
                   置信度提升 23% → 81%
                 </motion.p>
               )}
             </AnimatePresence>
+          </div>
+          {/* 列 caption */}
+          <div className={`mt-4 text-xs ${phase >= 2 ? 'text-zx-secondary' : 'text-zx-muted'}`}>
+            {phase >= 2 ? '置信度由 23% 跃升至 81%' : '等待画像置信度重算…'}
           </div>
         </Card>
 
@@ -263,6 +287,7 @@ export default function Scene2_ProfileUpdate({ onNext }) {
           transition={{ delay: 0.3 }}
           className="p-6"
         >
+          <DemoBadge className="mb-3" />
           <h3 className="zx-card-title mb-5">
             学习路径重新规划
           </h3>
@@ -290,10 +315,14 @@ export default function Scene2_ProfileUpdate({ onNext }) {
               )}
             </AnimatePresence>
           </div>
+          {/* 列 caption */}
+          <div className={`mt-4 text-xs ${phase >= 3 ? 'text-zx-secondary' : 'text-zx-muted'}`}>
+            {phase >= 3 ? '下一步重算为法拉第定律（对你更优先）' : '等待路径重规划…'}
+          </div>
         </Card>
       </div>
 
-      {/* 底部状态栏 */}
+      {/* 底部结论卡 + CTA（phase >= 4） */}
       <AnimatePresence>
         {phase >= 4 && (
           <motion.div
@@ -302,29 +331,32 @@ export default function Scene2_ProfileUpdate({ onNext }) {
             transition={{ delay: 0.3 }}
             className="mt-8"
           >
-            <div className="zx-card p-5">
+            {/* 事实摘要 */}
+            <div className="zx-card p-5 mb-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-green-600 font-semibold">✓ 安培力方向判断</span>
+                <span className="text-zx-success font-semibold">✓ 安培力方向判断</span>
                 <span className="text-zx-muted">已修复</span>
                 <span className="text-zx-muted mx-2">·</span>
                 <span className="text-zx-muted">置信度</span>
-                <span className="text-red-500 line-through">23%</span>
+                <span className="text-zx-danger line-through">23%</span>
                 <span className="text-zx-muted">→</span>
-                <span className="text-green-600 font-semibold">81%</span>
+                <span className="text-zx-success font-semibold">81%</span>
               </div>
-              <div className="mt-2 text-sm text-blue-600">
+              <div className="mt-2 text-sm text-zx-brand">
                 → 路径已更新：下一步 <span className="font-semibold">法拉第定律</span>（系统判断此节点对你更优先）
               </div>
             </div>
 
-            <div className="mt-6 text-center">
-              <p className="text-sm text-zx-primary leading-relaxed mb-4">
-                你的知识图谱已更新，路径已根据你的最新状态重新规划。
-              </p>
-              <PrimaryButton variant="gradient" onClick={onNext}>
-                查看最终对比 <ArrowRightIcon className="w-4 h-4" />
-              </PrimaryButton>
-            </div>
+            <SceneConclusion
+              title="让学习路径可见的闭环"
+              action={
+                <PrimaryButton variant="gradient" onClick={onNext}>
+                  查看最终对比 <ArrowRightIcon className="w-4 h-4" />
+                </PrimaryButton>
+              }
+            >
+              一次追问，画像、置信度、路径三者联动更新——这就是"让学习路径可见"的闭环。
+            </SceneConclusion>
           </motion.div>
         )}
       </AnimatePresence>

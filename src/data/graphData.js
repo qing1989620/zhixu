@@ -15,13 +15,25 @@ export const edges = [
   { source: 'faraday',        target: 'em_induction'   },
 ]
 
-// 节点颜色映射
+// 与 zx-* token 对齐的 SVG 内联用 hex（SVG 无法直接用 Tailwind 类，集中单一来源）
+export const STATUS_HEX = {
+  brand:     '#6366F1', // zx-brand
+  brandEnd:  '#7C3AED', // zx-brandEnd
+  success:   '#22C55E', // zx-success
+  warning:   '#F59E0B', // zx-warning
+  danger:    '#EF4444', // zx-danger
+  muted:     '#9CA3AF', // zx-muted
+  edge:      '#CBD5E1', // 连线灰（介于 border 与 muted 之间）
+  edgeLabel: '#94A3B8', // 图谱标注灰
+}
+
+// 节点颜色映射（引用 STATUS_HEX，避免重复字面量）
 export const statusColor = {
-  unknown: '#9CA3AF',
-  failed:  '#EF4444',
-  weak:    '#F59E0B',
-  ok:      '#22C55E',
-  locked:  '#9CA3AF',
+  unknown: STATUS_HEX.muted,
+  failed:  STATUS_HEX.danger,
+  weak:    STATUS_HEX.warning,
+  ok:      STATUS_HEX.success,
+  locked:  STATUS_HEX.muted,
 }
 
 // 场景零中知识画像的节点位置（用于展示用）

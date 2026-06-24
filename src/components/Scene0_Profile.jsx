@@ -5,7 +5,10 @@ import PageShell from './ui/PageShell'
 import Card from './ui/Card'
 import Pill from './ui/Pill'
 import DemoNote from './ui/DemoNote'
+import DemoBadge from './ui/DemoBadge'
 import PrimaryButton from './ui/PrimaryButton'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
 import { ArrowRightIcon } from './ui/icons'
 
 const ConfidenceBar = ({ confidence, status, label, index }) => {
@@ -71,28 +74,20 @@ export default function Scene0_Profile({ onNext }) {
   const [showInsight, setShowInsight] = useState(false)
 
   useEffect(() => {
-    const t1 = setTimeout(() => setShowComparison(true), 1200)
-    const t2 = setTimeout(() => setShowInsight(true), 2500)
+    const t1 = setTimeout(() => setShowComparison(true), 600)
+    const t2 = setTimeout(() => setShowInsight(true), 1700)
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [])
 
   return (
     <PageShell>
       {/* 标题区 */}
-      <motion.div
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="text-center mb-10"
-      >
-        <Pill tone="brand" className="mb-4">持续追踪 · 每次答题后自动更新</Pill>
-        <h2 className="text-[28px] font-bold text-zx-primary leading-tight">
-          知序正在识别<span className="text-zx-brand">{studentProfile.name}</span>的知识结构
-        </h2>
-        <p className="text-sm text-zx-secondary mt-2">
-          基于答题记录、错题分布和追问过程，生成个人知识画像。
-        </p>
-      </motion.div>
+      <SceneHeader
+        align="center"
+        pill="持续追踪 · 每次答题后自动更新"
+        title={<>知序正在识别<span className="text-zx-brand">{studentProfile.name}</span>的知识结构</>}
+        subtitle="基于答题记录、错题分布和追问过程，生成个人知识画像。"
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
         {/* 左侧：个人知识图谱 */}
@@ -119,9 +114,22 @@ export default function Scene0_Profile({ onNext }) {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="lg:col-span-2 p-7"
         >
-          <DemoNote title="路径规划 Demo 说明" className="mb-6">
-            真实产品中，路径规划会结合完整知识库、错题记录、笔记内容、学习目标和时间安排，生成更细致的个性化路径。当前页面仅用一个简化案例演示核心逻辑。
-          </DemoNote>
+          <DemoBadge className="mb-3" />
+          <h3 className="zx-card-title">学习路径对比</h3>
+          <p className="text-xs text-zx-muted mt-1 mb-5">同一个学生，两条路径方案。</p>
+
+          {/* 加载占位：showComparison 前避免空白 */}
+          {!showComparison && (
+            <div className="space-y-3 animate-pulse">
+              <div className="h-3 rounded bg-zx-surfaceSoft w-1/2" />
+              <div className="h-10 rounded-zx-sm bg-zx-surfaceSoft" />
+              <div className="h-10 rounded-zx-sm bg-zx-surfaceSoft" />
+              <div className="h-px bg-zx-border my-3" />
+              <div className="h-3 rounded bg-zx-surfaceSoft w-1/3" />
+              <div className="h-10 rounded-zx-sm bg-zx-surfaceSoft" />
+              <p className="text-xs text-zx-muted pt-1">正在基于小李的缺口生成对比路径…</p>
+            </div>
+          )}
 
           <AnimatePresence>
             {showComparison && (
@@ -131,7 +139,7 @@ export default function Scene0_Profile({ onNext }) {
                   <div className="text-xs font-semibold text-zx-secondary mb-3">通用 AI 推荐</div>
                   <div className="space-y-2">
                     {genericPath.map((s, i) => (
-                      <PathStep key={s.step} step={s} isZhixu={false} delay={0.2 + i * 0.12} />
+                      <PathStep key={s.step} step={s} isZhixu={false} delay={0.1 + i * 0.1} />
                     ))}
                   </div>
                   <div className="text-xs text-zx-muted mt-2 ml-9">教材顺序，所有人相同</div>
@@ -149,7 +157,7 @@ export default function Scene0_Profile({ onNext }) {
                   <div className="text-xs font-semibold text-zx-brand mb-3">知序推荐</div>
                   <div className="space-y-2">
                     {personalizedPath.map((s, i) => (
-                      <PathStep key={s.step} step={s} isZhixu={true} delay={0.5 + i * 0.12} />
+                      <PathStep key={s.step} step={s} isZhixu={true} delay={0.35 + i * 0.1} />
                     ))}
                   </div>
                   <div className="text-xs text-zx-brand/80 mt-2 ml-9">基于小李实际缺口，每人不同</div>
@@ -157,34 +165,21 @@ export default function Scene0_Profile({ onNext }) {
               </motion.div>
             )}
           </AnimatePresence>
-
-          <AnimatePresence>
-            {showInsight && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="mt-6 pt-4 border-t border-zx-border"
-              >
-                <p className="text-sm text-zx-primary leading-relaxed">
-                  不是给所有人同一条路，<br />
-                  <span className="font-semibold text-zx-brand">是找到这个人真正缺的那一步。</span>
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </Card>
       </div>
 
-      {/* 底部操作区 */}
-      <motion.div
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.5 }}
-        className="mt-10 text-center"
+      {/* 底部结论 + CTA */}
+      <SceneConclusion
+        className="mt-10"
+        title="知序的视角"
+        action={
+          <PrimaryButton variant="gradient" onClick={onNext}>
+            看看小李用通用 AI 查题时发生了什么 <ArrowRightIcon className="w-4 h-4" />
+          </PrimaryButton>
+        }
       >
-        <PrimaryButton variant="gradient" onClick={onNext}>
-          看看小李用通用 AI 查题时发生了什么 <ArrowRightIcon className="w-4 h-4" />
-        </PrimaryButton>
-      </motion.div>
+        知序不只看答题对错，而是持续为每个知识点建模真实掌握度——把"教材统一顺序"变成"属于你的顺序"。
+      </SceneConclusion>
     </PageShell>
   )
 }

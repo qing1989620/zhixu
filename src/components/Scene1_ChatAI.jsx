@@ -4,6 +4,8 @@ import { DEMO_CONFIG } from '../config'
 import PageShell from './ui/PageShell'
 import Card from './ui/Card'
 import PrimaryButton from './ui/PrimaryButton'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
 import { CheckIcon, CrossIcon, ArrowRightIcon } from './ui/icons'
 
 const chatMessages = [
@@ -49,22 +51,19 @@ export default function Scene1_ChatAI({ onNext }) {
     <PageShell>
       <div className="max-w-4xl mx-auto w-full">
         {/* 标题 + 学生信息 */}
-        <motion.div
-          initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <h2 className="text-[28px] font-bold text-zx-primary leading-tight">
-            通用 AI 能解题，但不一定能建立<span className="text-zx-brand">路径</span>
-          </h2>
-          <p className="text-sm text-zx-secondary mt-2">
-            它可以给出一次正确答案，却很难判断学生到底卡在哪一层。
-          </p>
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 mt-4 bg-zx-surface rounded-full border border-zx-border shadow-zx-card">
+        <SceneHeader
+          align="center"
+          pill="通用 AI 对照组"
+          title={<>通用 AI 能解题，但不一定能建立<span className="text-zx-brand">路径</span></>}
+          subtitle="它可以给出一次正确答案，却很难判断学生到底卡在哪一层。"
+        />
+        <div className="flex justify-center mb-8">
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 bg-zx-surface rounded-full border border-zx-border shadow-zx-card">
             <div className="w-7 h-7 rounded-full bg-gradient-to-br from-zx-brand to-zx-brandEnd flex items-center justify-center text-white text-xs font-bold">李</div>
             <span className="text-xs font-medium text-zx-primary">小李</span>
             <span className="text-xs text-zx-muted">· 高二 · 湖南某县域高中</span>
           </div>
-        </motion.div>
+        </div>
 
         {/* 聊天界面 */}
         <Card as={motion.div}
@@ -153,21 +152,17 @@ export default function Scene1_ChatAI({ onNext }) {
         {/* 结论 + CTA */}
         <AnimatePresence>
           {showInsight && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="mt-6 text-center"
-            >
-              <p className="text-base text-zx-primary font-medium leading-relaxed">
-                问题不在于 AI 会不会解题，<br />
-                <span className="text-zx-danger font-semibold">而在于它有没有持续理解这个学生。</span>
-              </p>
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-6">
+            <SceneConclusion
+              title="知序的视角"
+              className="mt-6"
+              action={
                 <PrimaryButton variant="gradient" onClick={onNext}>
                   看看知序怎么处理 <ArrowRightIcon className="w-4 h-4" />
                 </PrimaryButton>
-              </motion.div>
-            </motion.div>
+              }
+            >
+              通用 AI 解的是题，知序解的是人。没有持续画像，再正确的答案也只是一次性通行证。
+            </SceneConclusion>
           )}
         </AnimatePresence>
       </div>

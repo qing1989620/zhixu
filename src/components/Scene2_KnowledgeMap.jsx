@@ -1,9 +1,13 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { backtrackSequence, backtrackMessages } from '../data/backtrackSequence'
-import { statusColor } from '../data/graphData'
+import { statusColor, STATUS_HEX } from '../data/graphData'
 import PageShell from './ui/PageShell'
 import Card from './ui/Card'
+import PrimaryButton from './ui/PrimaryButton'
+import SceneHeader from './ui/SceneHeader'
+import SceneConclusion from './ui/SceneConclusion'
+import { ArrowRightIcon } from './ui/icons'
 
 // SVG 节点定义 - 场景二的简化知识图谱
 const graphNodes = [
@@ -92,7 +96,7 @@ const KnowledgeNode = ({ node, isHighlighted, onClick }) => {
             x={nodePositions[node.id].x + 52}
             y={nodePositions[node.id].y - 22}
             textAnchor="middle"
-            fill="#EF4444"
+            fill={STATUS_HEX.danger}
             fontSize={16}
             fontWeight={700}
             initial={{ opacity: 0, scale: 0 }}
@@ -109,7 +113,7 @@ const KnowledgeNode = ({ node, isHighlighted, onClick }) => {
             x={nodePositions[node.id].x + 52}
             y={nodePositions[node.id].y - 22}
             textAnchor="middle"
-            fill="#F59E0B"
+            fill={STATUS_HEX.warning}
             fontSize={16}
             fontWeight={700}
             initial={{ opacity: 0, scale: 0 }}
@@ -135,7 +139,7 @@ const GraphEdge = ({ from, to, isActive, progress }) => {
       y1={fp.y + 18}
       x2={tp.x}
       y2={tp.y - 18}
-      stroke={isActive ? '#EF4444' : '#CBD5E1'}
+      stroke={isActive ? STATUS_HEX.danger : STATUS_HEX.edge}
       strokeWidth={isActive ? 2.5 : 1.5}
       strokeDasharray={isActive ? 'none' : '6,3'}
       initial={{ pathLength: 0, opacity: 0 }}
@@ -150,7 +154,7 @@ const GraphEdge = ({ from, to, isActive, progress }) => {
 
 const StepIndicator = ({ step, total, label }) => (
   <div className="flex items-center gap-2">
-    <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
+    <span className="w-7 h-7 rounded-full bg-zx-brand text-white text-xs font-bold flex items-center justify-center shadow-zx-brand">
       {step}/{total}
     </span>
     <span className="text-sm text-zx-muted">{label}</span>
@@ -195,15 +199,15 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
 
   return (
     <PageShell>
-      <div className="mb-6">
-        <StepIndicator step={1} total={3} label="LEKT 先修缺口检测" />
-        <h2 className="text-[28px] font-bold text-zx-primary leading-tight mt-4">
-          知序沿先修链路，<span className="text-zx-brand">追溯真正的缺口</span>
-        </h2>
-        <p className="text-sm text-zx-secondary mt-2">
-          表面卡在电磁感应，知序会一路向下追，直到找到那个最早断掉的基础环节。
-        </p>
-      </div>
+      <SceneHeader
+        step={1}
+        total={3}
+        subtitle="LEKT 先修缺口检测"
+        title={<>知序沿先修链路，<span className="text-zx-brand">追溯真正的缺口</span></>}
+      />
+      <p className="text-sm text-zx-secondary -mt-4 mb-6">
+        表面卡在电磁感应，知序会一路向下追，直到找到那个最早断掉的基础环节。
+      </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
           {/* 左侧：知识图谱 SVG */}
@@ -242,10 +246,10 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                 />
               ))}
               {/* 先修依赖标注 */}
-              <text x={230} y={135} textAnchor="middle" fill="#94A3B8" fontSize={10} fontFamily="'PingFang SC', sans-serif">
+              <text x={230} y={135} textAnchor="middle" fill={STATUS_HEX.edgeLabel} fontSize={10} fontFamily="'PingFang SC', sans-serif">
                 ← 先修依赖 →
               </text>
-              <text x={160} y={240} textAnchor="middle" fill="#94A3B8" fontSize={10} fontFamily="'PingFang SC', sans-serif" transform="rotate(-90, 160, 240)">
+              <text x={160} y={240} textAnchor="middle" fill={STATUS_HEX.edgeLabel} fontSize={10} fontFamily="'PingFang SC', sans-serif" transform="rotate(-90, 160, 240)">
                 先修 →
               </text>
               {/* 节点 */}
@@ -266,13 +270,22 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-3 text-center"
                 >
-                  <span className="inline-block px-4 py-1.5 bg-red-50 border border-red-200 rounded-full text-red-600 text-sm font-semibold">
+                  <span className="inline-block px-4 py-1.5 bg-zx-dangerSoft border border-zx-danger/20 rounded-full text-zx-danger text-sm font-semibold">
                     真正缺失节点
                   </span>
-                  <p className="text-sm text-red-500 mt-2">从这里开始修复</p>
+                  <p className="text-sm text-zx-danger mt-2">从这里开始修复</p>
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* 对比小注：表面缺口 vs 真实缺口（done 阶段显示） */}
+            {phase === 'done' && (
+              <div className="mt-4 rounded-zx-sm bg-zx-surfaceSoft px-4 py-3 flex items-center justify-center gap-3 text-xs">
+                <span className="text-zx-muted">表面缺口：<span className="text-zx-secondary font-medium">电磁感应</span></span>
+                <span className="text-zx-border">｜</span>
+                <span className="text-zx-muted">真实缺口：<span className="text-zx-danger font-medium">安培力方向判断</span></span>
+              </div>
+            )}
           </Card>
 
           {/* 右侧：分析面板 */}
@@ -286,8 +299,21 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
             <Card className="p-7 flex-1">
               {phase === 'idle' && (
                 <div className="flex flex-col items-center justify-center h-full text-center">
-                  <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2">
+                  {/* LEKT 是什么 · 三要点说明（填充 idle 留白） */}
+                  <div className="w-full space-y-2.5 mb-5 text-left">
+                    {[
+                      ['先修链路', '知识点之间的依赖图（A 依赖 B，B 是 A 的先修）'],
+                      ['缺口回溯', '从"不会的题"沿依赖图向下追，找最早断层'],
+                      ['可追溯', '每一步诊断都能解释"为什么是这里"'],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex gap-2 text-xs">
+                        <span className="font-semibold text-zx-brand shrink-0">{k}</span>
+                        <span className="text-zx-secondary">{v}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="w-16 h-16 rounded-full bg-zx-brandSoft flex items-center justify-center mb-4">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke={STATUS_HEX.brand} strokeWidth="2">
                       <circle cx="12" cy="12" r="10" />
                       <path d="M12 6v6l4 2" />
                     </svg>
@@ -295,14 +321,9 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                   <p className="text-sm text-zx-muted mb-4">
                     点击下方按钮，LEKT 将分析小李的知识状态，沿先修链路追溯真正缺口
                   </p>
-                  <button
-                    onClick={handleStartAnalysis}
-                    className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium
-                               hover:bg-blue-700 transition-all duration-200
-                               shadow-lg shadow-blue-600/20 active:scale-95"
-                  >
+                  <PrimaryButton variant="gradient" onClick={handleStartAnalysis}>
                     开始分析
-                  </button>
+                  </PrimaryButton>
                 </div>
               )}
 
@@ -311,17 +332,17 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-                    className="w-10 h-10 rounded-full border-3 border-blue-200 border-t-blue-600 mb-4"
+                    className="w-10 h-10 rounded-full border-3 border-zx-brandSoft border-t-zx-brand mb-4"
                     style={{ borderWidth: 3 }}
                   />
                   <p className="text-sm text-zx-primary font-medium">{analysisText}</p>
                   {/* 进度条动画 */}
-                  <div className="w-full max-w-xs mt-4 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="w-full max-w-xs mt-4 h-1.5 bg-zx-surfaceSoft rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: '0%' }}
                       animate={{ width: '100%' }}
                       transition={{ duration: 1.5, ease: 'easeInOut' }}
-                      className="h-full bg-blue-600 rounded-full"
+                      className="h-full bg-zx-brand rounded-full"
                     />
                   </div>
                 </div>
@@ -338,7 +359,7 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                         key={currentBacktrackMsg.nodeId}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-3 bg-amber-50 border border-amber-200 rounded-xl"
+                        className="p-3 bg-zx-warningSoft border border-zx-warning/30 rounded-xl"
                       >
                         <p className="text-sm text-zx-primary">{currentBacktrackMsg.message}</p>
                       </motion.div>
@@ -363,26 +384,33 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                 <div className="space-y-5">
                   <div>
                     <h4 className="text-sm font-semibold text-zx-primary mb-3">诊断完成</h4>
-                    <div className="p-4 bg-red-50 border border-red-200 rounded-xl">
-                      <p className="text-sm text-red-700 leading-relaxed">
+                    <div className="p-4 bg-zx-dangerSoft border border-zx-danger/20 rounded-xl">
+                      <p className="text-sm text-zx-danger leading-relaxed">
                         <span className="font-semibold">安培力方向判断</span>——
                         这才是小李真正缺失的节点。不是电磁感应本身不会，是基础环节从来没有真正建立起来。
                       </p>
                     </div>
                   </div>
-                  <button
-                    onClick={onAdvance}
-                    className="w-full px-6 py-3 bg-blue-600 text-white rounded-xl font-medium
-                               hover:bg-blue-700 transition-all duration-200
-                               shadow-lg shadow-blue-600/20 active:scale-95"
-                  >
-                    进入苏格拉底追问 →
-                  </button>
                 </div>
               )}
             </Card>
           </motion.div>
         </div>
+
+      {/* done 阶段结论卡 + CTA */}
+      {phase === 'done' && (
+        <SceneConclusion
+          className="mt-8"
+          title="LEKT 的价值"
+          action={
+            <PrimaryButton variant="gradient" onClick={onAdvance}>
+              进入苏格拉底追问 <ArrowRightIcon className="w-4 h-4" />
+            </PrimaryButton>
+          }
+        >
+          通用 AI 看到"电磁感应不会"，知序追到"安培力方向判断从未建立"——LEKT 补的是地基，不是题面。
+        </SceneConclusion>
+      )}
     </PageShell>
   )
 }
