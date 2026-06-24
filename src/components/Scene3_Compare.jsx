@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import PageShell from './ui/PageShell'
+import Card from './ui/Card'
+import PrimaryButton from './ui/PrimaryButton'
+import DemoNote from './ui/DemoNote'
+import { CheckIcon, CrossIcon } from './ui/icons'
 
 const RollingCounter = ({ target, label, suffix = '%', duration = 1.5, delay = 0, decimals }) => {
   const [value, setValue] = useState(0)
@@ -33,33 +38,29 @@ const RollingCounter = ({ target, label, suffix = '%', duration = 1.5, delay = 0
 
 const CompareCard = ({ title, items, isZhixu, delay }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.6 }}
-    className={`rounded-2xl border-2 p-6 ${
+    initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+    transition={{ delay, duration: 0.5 }}
+    className={`rounded-zx border p-6 ${
       isZhixu
-        ? 'border-blue-500 bg-gradient-to-b from-blue-50/50 to-white shadow-lg shadow-blue-500/10'
-        : 'border-gray-300 bg-white'
+        ? 'border-zx-brand/40 bg-zx-brandSubtle shadow-zx-brand'
+        : 'border-zx-border bg-zx-surface shadow-zx-card'
     }`}
   >
-    <h3 className={`text-lg font-bold mb-5 ${isZhixu ? 'text-blue-600' : 'text-gray-700'}`}>
-      {title}
-    </h3>
+    <h3 className={`text-lg font-bold mb-5 ${isZhixu ? 'text-zx-brand' : 'text-zx-secondary'}`}>{title}</h3>
     <div className="space-y-4">
       {items.map((item, i) => (
         <motion.div
           key={i}
-          initial={{ opacity: 0, x: isZhixu ? 10 : -10 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, x: isZhixu ? 10 : -10 }} animate={{ opacity: 1, x: 0 }}
           transition={{ delay: delay + 0.3 + i * 0.2 }}
           className="flex items-start gap-3"
         >
-          <span className={`mt-0.5 ${item.pass ? 'text-green-500' : 'text-red-500'}`}>
-            {item.pass ? '✓' : '✗'}
+          <span className={`mt-0.5 shrink-0 ${item.pass ? 'text-zx-success' : 'text-zx-danger'}`}>
+            {item.pass ? <CheckIcon className="w-4 h-4" /> : <CrossIcon className="w-4 h-4" />}
           </span>
           <div>
             <div className="text-sm font-medium text-zx-primary">{item.label}</div>
-            <div className="text-xs text-zx-muted">{item.desc}</div>
+            <div className="text-xs text-zx-secondary">{item.desc}</div>
           </div>
         </motion.div>
       ))}
@@ -72,7 +73,7 @@ const PillarCard = ({ number, title, description, delay }) => (
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay, duration: 0.5 }}
-    className="bg-white rounded-2xl border border-zx-border p-6 shadow-sm"
+    className="zx-card p-6"
   >
     <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold mb-3">
       {number}
@@ -93,8 +94,8 @@ export default function Scene3_Compare() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white py-12 px-6">
-      <div className="max-w-5xl mx-auto">
+    <PageShell>
+      <div className="w-full">
         {/* 标题 */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -205,6 +206,10 @@ export default function Scene3_Compare() {
                 />
               </div>
 
+              <DemoNote className="mt-8 max-w-3xl mx-auto">
+                当前演示只展示一个高度简化的学习路径案例。真实产品中，知序会结合笔记、错题、上传资料、知识图谱、学习分析、智能提醒和长期追踪，形成更完整的个人知识系统。
+              </DemoNote>
+
               {/* 底部 CTA */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
@@ -216,21 +221,19 @@ export default function Scene3_Compare() {
                   不是猜得更准，是路径对了，而且是你自己的路径。
                 </div>
                 <div>
-                  <button
+                  <PrimaryButton
+                    variant="gradient"
+                    className="px-10 h-12 text-base font-semibold"
                     onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                    className="px-10 py-3.5 bg-zx-primary text-white rounded-xl font-semibold text-base
-                               hover:bg-zx-primary/90 transition-all duration-200
-                               shadow-xl shadow-zx-primary/25 hover:shadow-2xl hover:shadow-zx-primary/30
-                               active:scale-95"
                   >
                     了解知序
-                  </button>
+                  </PrimaryButton>
                 </div>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </PageShell>
   )
 }
