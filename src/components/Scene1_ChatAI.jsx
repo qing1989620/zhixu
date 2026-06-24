@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DEMO_CONFIG } from '../config'
+import PageShell from './ui/PageShell'
+import Card from './ui/Card'
+import PrimaryButton from './ui/PrimaryButton'
+import { CheckIcon, CrossIcon, ArrowRightIcon } from './ui/icons'
 
 const chatMessages = [
   {
@@ -22,8 +26,8 @@ const chatMessages = [
 ]
 
 const examResults = [
-  { label: '当天作业', result: '全对 ✓', color: 'text-green-600', bg: 'bg-green-50' },
-  { label: '一周后月考同类题', result: '全错 ✗ ✗ ✗', color: 'text-red-600', bg: 'bg-red-50' },
+  { label: '当天作业',         result: '全对',  desc: '答案被修正，当前题目通过。',   tone: 'success' },
+  { label: '一周后同类题',     result: '全错',  desc: '底层概念没有真正补齐。',       tone: 'danger'  },
 ]
 
 export default function Scene1_ChatAI({ onNext }) {
@@ -42,148 +46,131 @@ export default function Scene1_ChatAI({ onNext }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white py-12 px-6">
-      <div className="max-w-3xl mx-auto">
+    <PageShell>
+      <div className="max-w-4xl mx-auto w-full">
         {/* 标题 + 学生信息 */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
           className="text-center mb-8"
         >
-          <div className="inline-flex items-center gap-3 px-5 py-2 bg-white rounded-full border border-zx-border shadow-sm mb-4">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-bold">
-              李
-            </div>
-            <div className="text-left">
-              <div className="text-sm font-semibold text-zx-primary">小李</div>
-              <div className="text-xs text-zx-muted">高二 · 湖南某县域高中</div>
-            </div>
-          </div>
-          <p className="text-sm text-zx-muted italic">
-            "我用通用 AI 查了电磁感应题的解法……"
+          <h2 className="text-[28px] font-bold text-zx-primary leading-tight">
+            通用 AI 能解题，但不一定能建立<span className="text-zx-brand">路径</span>
+          </h2>
+          <p className="text-sm text-zx-secondary mt-2">
+            它可以给出一次正确答案，却很难判断学生到底卡在哪一层。
           </p>
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 mt-4 bg-zx-surface rounded-full border border-zx-border shadow-zx-card">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-zx-brand to-zx-brandEnd flex items-center justify-center text-white text-xs font-bold">李</div>
+            <span className="text-xs font-medium text-zx-primary">小李</span>
+            <span className="text-xs text-zx-muted">· 高二 · 湖南某县域高中</span>
+          </div>
         </motion.div>
 
         {/* 聊天界面 */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="bg-white rounded-2xl border border-zx-border shadow-sm overflow-hidden"
+        <Card as={motion.div}
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 }}
+          className="overflow-hidden"
         >
           {/* 聊天头部 */}
-          <div className="px-5 py-3 bg-gray-50 border-b border-zx-border flex items-center gap-2">
-            <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-            <span className="text-xs text-gray-500 font-medium">通用 AI 助手</span>
-            <span className="text-xs text-gray-400 ml-auto">模拟 ChatGPT 界面</span>
+          <div className="px-5 py-3 bg-zx-surfaceSoft border-b border-zx-border flex items-center gap-2">
+            <div className="w-2.5 h-2.5 rounded-full bg-zx-success" />
+            <span className="text-xs text-zx-secondary font-medium">通用 AI 助手</span>
+            <span className="text-xs text-zx-muted ml-auto">模拟对话</span>
           </div>
 
           {/* 消息列表 */}
-          <div className="p-5 space-y-4 min-h-[320px]">
+          <div className="p-5 space-y-4 min-h-[300px]">
             <AnimatePresence>
               {chatMessages.slice(0, currentMsg + 1).map((msg, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 15, scale: 0.98 }}
+                  initial={{ opacity: 0, y: 12, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.35 }}
+                  transition={{ duration: 0.3 }}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className={`max-w-[80%] ${
+                  <div className={`max-w-[78%] px-4 py-2.5 ${
                     msg.role === 'user'
-                      ? 'bg-blue-600 text-white rounded-2xl rounded-br-md'
-                      : 'bg-gray-100 text-zx-primary rounded-2xl rounded-bl-md'
-                  } px-4 py-2.5`}>
+                      ? 'bg-gradient-to-br from-zx-brand to-zx-brandEnd text-white rounded-2xl rounded-br-md'
+                      : 'bg-zx-surfaceSoft text-zx-primary rounded-2xl rounded-bl-md'
+                  }`}>
                     <p className="text-sm leading-relaxed">{msg.text}</p>
-                    <div className={`text-xs mt-1.5 ${
-                      msg.role === 'user' ? 'text-blue-200' : 'text-gray-400'
-                    }`}>
+                    <div className={`text-xs mt-1.5 ${msg.role === 'user' ? 'text-white/70' : 'text-zx-muted'}`}>
                       {msg.time}
-                      {msg.isCorrect && (
-                        <span className="ml-2 text-green-600 font-medium">✓ 答案正确</span>
-                      )}
+                      {msg.isCorrect && <span className="ml-2 text-zx-success font-medium">✓ 答案正确</span>}
                     </div>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
 
-            {/* 继续按钮 */}
             {currentMsg < chatMessages.length - 1 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-center pt-2"
-              >
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center pt-2">
                 <button
                   onClick={advanceChat}
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium
-                             transition-colors duration-200"
+                  className="text-sm text-zx-brand hover:text-zx-brandHover font-medium transition-colors"
                 >
                   点击继续 →
                 </button>
               </motion.div>
             )}
           </div>
-        </motion.div>
+        </Card>
 
-        {/* 结果展示 */}
+        {/* 结果对比 */}
         <AnimatePresence>
           {showResult && (
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
               className="mt-6 grid grid-cols-2 gap-4"
             >
-              {examResults.map((item, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.2 }}
-                  className={`${item.bg} rounded-xl p-5 text-center border border-zx-border`}
-                >
-                  <div className="text-xs text-zx-muted mb-1">{item.label}</div>
-                  <div className={`text-xl font-bold ${item.color}`}>{item.result}</div>
-                </motion.div>
-              ))}
+              {examResults.map((item, i) => {
+                const isOk = item.tone === 'success'
+                return (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: i * 0.2 }}
+                    className={`rounded-zx p-5 border ${
+                      isOk ? 'bg-zx-successSoft border-zx-success/20' : 'bg-zx-dangerSoft border-zx-danger/20'
+                    }`}
+                  >
+                    <div className="text-xs text-zx-muted mb-1">{item.label}</div>
+                    <div className={`flex items-center gap-2 text-xl font-bold ${isOk ? 'text-zx-success' : 'text-zx-danger'}`}>
+                      {isOk ? <CheckIcon className="w-5 h-5" /> : <CrossIcon className="w-5 h-5" />}
+                      {item.result}
+                    </div>
+                    <div className="text-xs text-zx-secondary mt-2 leading-relaxed">{item.desc}</div>
+                  </motion.div>
+                )
+              })}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* 洞察文案 */}
+        {/* 结论 + CTA */}
         <AnimatePresence>
           {showInsight && (
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="mt-6 text-center"
             >
-              <p className="text-base text-red-600 font-medium">
-                答案对了，路径是乱的。
+              <p className="text-base text-zx-primary font-medium leading-relaxed">
+                问题不在于 AI 会不会解题，<br />
+                <span className="text-zx-danger font-semibold">而在于它有没有持续理解这个学生。</span>
               </p>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 1 }}
-                className="mt-6"
-              >
-                <button
-                  onClick={onNext}
-                  className="px-8 py-3 bg-zx-primary text-white rounded-xl font-medium
-                             hover:bg-zx-primary/90 transition-all duration-200
-                             shadow-lg shadow-zx-primary/20 hover:shadow-xl
-                             active:scale-95"
-                >
-                  看看知序怎么处理 →
-                </button>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-6">
+                <PrimaryButton variant="gradient" onClick={onNext}>
+                  看看知序怎么处理 <ArrowRightIcon className="w-4 h-4" />
+                </PrimaryButton>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </PageShell>
   )
 }
