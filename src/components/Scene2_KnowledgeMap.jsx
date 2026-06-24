@@ -2,6 +2,8 @@ import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { backtrackSequence, backtrackMessages } from '../data/backtrackSequence'
 import { statusColor } from '../data/graphData'
+import PageShell from './ui/PageShell'
+import Card from './ui/Card'
 
 // SVG 节点定义 - 场景二的简化知识图谱
 const graphNodes = [
@@ -192,20 +194,21 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white py-12 px-6">
-      <div className="max-w-6xl mx-auto">
+    <PageShell>
+      <div className="mb-6">
         <StepIndicator step={1} total={3} label="LEKT 先修缺口检测" />
+        <h2 className="text-[28px] font-bold text-zx-primary leading-tight mt-4">
+          知序沿先修链路，<span className="text-zx-brand">追溯真正的缺口</span>
+        </h2>
+        <p className="text-sm text-zx-secondary mt-2">
+          表面卡在电磁感应，知序会一路向下追，直到找到那个最早断掉的基础环节。
+        </p>
+      </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
           {/* 左侧：知识图谱 SVG */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="lg:col-span-7 bg-white rounded-2xl border border-zx-border p-6 shadow-sm"
-          >
-            <h3 className="text-sm font-semibold text-zx-muted uppercase tracking-wide mb-2">
-              知识图谱 · 先修链路
-            </h3>
+          <Card as={motion.div} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="lg:col-span-7 p-7">
+            <h3 className="zx-card-title mb-2">知识图谱 · 先修链路</h3>
             <div className="flex items-center gap-4 mb-4 text-xs text-zx-muted">
               <span className="flex items-center gap-1">
                 <span className="w-3 h-3 rounded" style={{ backgroundColor: statusColor.ok }} />
@@ -270,7 +273,7 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
+          </Card>
 
           {/* 右侧：分析面板 */}
           <motion.div
@@ -280,7 +283,7 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
             className="lg:col-span-5 flex flex-col gap-4"
           >
             {/* 状态面板 */}
-            <div className="bg-white rounded-2xl border border-zx-border p-6 shadow-sm flex-1">
+            <Card className="p-7 flex-1">
               {phase === 'idle' && (
                 <div className="flex flex-col items-center justify-center h-full text-center">
                   <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-4">
@@ -377,10 +380,9 @@ export default function Scene2_KnowledgeMap({ onAdvance }) {
                   </button>
                 </div>
               )}
-            </div>
+            </Card>
           </motion.div>
         </div>
-      </div>
-    </div>
+    </PageShell>
   )
 }
