@@ -1,0 +1,236 @@
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+
+const RollingCounter = ({ target, label, suffix = '%', duration = 1.5, delay = 0, decimals }) => {
+  const [value, setValue] = useState(0)
+  const dps = decimals !== undefined ? decimals : (target < 1 ? 3 : 1)
+
+  useEffect(() => {
+    const startTime = Date.now()
+    const timer = setTimeout(() => {
+      const interval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000
+        const progress = Math.min(elapsed / duration, 1)
+        const eased = 1 - Math.pow(1 - progress, 3)
+        const current = target * eased
+        setValue(current)
+        if (progress >= 1) clearInterval(interval)
+      }, 30)
+      return () => clearInterval(interval)
+    }, delay * 1000)
+    return () => clearTimeout(timer)
+  }, [target, duration, delay])
+
+  return (
+    <div className="text-center">
+      <div className="text-3xl font-bold font-mono text-zx-primary">
+        {value.toFixed(dps)}{suffix}
+      </div>
+      <div className="text-xs text-zx-muted mt-1">{label}</div>
+    </div>
+  )
+}
+
+const CompareCard = ({ title, items, isZhixu, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay, duration: 0.6 }}
+    className={`rounded-2xl border-2 p-6 ${
+      isZhixu
+        ? 'border-blue-500 bg-gradient-to-b from-blue-50/50 to-white shadow-lg shadow-blue-500/10'
+        : 'border-gray-300 bg-white'
+    }`}
+  >
+    <h3 className={`text-lg font-bold mb-5 ${isZhixu ? 'text-blue-600' : 'text-gray-700'}`}>
+      {title}
+    </h3>
+    <div className="space-y-4">
+      {items.map((item, i) => (
+        <motion.div
+          key={i}
+          initial={{ opacity: 0, x: isZhixu ? 10 : -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: delay + 0.3 + i * 0.2 }}
+          className="flex items-start gap-3"
+        >
+          <span className={`mt-0.5 ${item.pass ? 'text-green-500' : 'text-red-500'}`}>
+            {item.pass ? '✓' : '✗'}
+          </span>
+          <div>
+            <div className="text-sm font-medium text-zx-primary">{item.label}</div>
+            <div className="text-xs text-zx-muted">{item.desc}</div>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  </motion.div>
+)
+
+const PillarCard = ({ number, title, description, delay }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ delay, duration: 0.5 }}
+    className="bg-white rounded-2xl border border-zx-border p-6 shadow-sm"
+  >
+    <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg font-bold mb-3">
+      {number}
+    </div>
+    <h4 className="text-base font-bold text-zx-primary mb-2">{title}</h4>
+    <p className="text-sm text-zx-muted leading-relaxed">{description}</p>
+  </motion.div>
+)
+
+export default function Scene3_Compare() {
+  const [showLVR, setShowLVR] = useState(false)
+  const [showPillars, setShowPillars] = useState(false)
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setShowLVR(true), 500)
+    const t2 = setTimeout(() => setShowPillars(true), 2500)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [])
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white py-12 px-6">
+      <div className="max-w-5xl mx-auto">
+        {/* 标题 */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-10"
+        >
+          <h2 className="text-2xl font-bold text-zx-primary">效果对比</h2>
+          <p className="text-sm text-zx-muted mt-2">
+            同一个学生、同一道题，两种AI的不同路径
+          </p>
+        </motion.div>
+
+        {/* 上半：逻辑可信性对比 */}
+        <AnimatePresence>
+          {showLVR && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="mb-8"
+            >
+              <h3 className="text-sm font-semibold text-zx-muted uppercase tracking-wide mb-5 text-center">
+                逻辑可信性
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* 通用AI */}
+                <CompareCard
+                  title="通用 AI"
+                  isZhixu={false}
+                  delay={0}
+                  items={[
+                    { label: 'LVR: 26.1%', desc: '行业平均水平，路径不可信', pass: false },
+                    { label: '答案正确', desc: '给出了正确答案', pass: true },
+                    { label: '路径混乱', desc: '先修链路被忽略，学生无法复制', pass: false },
+                  ]}
+                />
+
+                {/* 知序 */}
+                <CompareCard
+                  title="知序"
+                  isZhixu={true}
+                  delay={0.3}
+                  items={[
+                    { label: 'LVR: 0.004%', desc: '远低于行业水平，路径高度可信', pass: true },
+                    { label: '答案正确', desc: '通过苏格拉底追问，学生自己推导', pass: true },
+                    { label: '路径可信', desc: '先修链路完整，可追溯、可复制', pass: true },
+                  ]}
+                />
+              </div>
+
+              {/* LVR 数字大对比 */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 1.2 }}
+                className="mt-8 bg-white rounded-2xl border border-zx-border p-8 shadow-sm"
+              >
+                <div className="text-center text-sm text-zx-muted mb-5">逻辑漏洞率 (LVR) 对比</div>
+                <div className="grid grid-cols-2 gap-8 max-w-md mx-auto">
+                  <RollingCounter target={26.1} label="通用 AI" delay={0.5} />
+                  <div className="flex flex-col items-center justify-center">
+                    <div className="text-xs text-zx-muted mb-2">知序</div>
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
+                    >
+                      <RollingCounter target={0.004} label="" suffix="%" delay={0.8} />
+                    </motion.div>
+                    <motion.span
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 2 }}
+                      className="text-xs text-green-600 font-medium mt-1"
+                    >
+                      降低 99.98%
+                    </motion.span>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 下半：双支柱总结 */}
+        <AnimatePresence>
+          {showPillars && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6 }}
+              className="mt-10"
+            >
+              <h3 className="text-sm font-semibold text-zx-muted uppercase tracking-wide mb-5 text-center">
+                知序的两个承诺
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <PillarCard
+                  number={1}
+                  title="路径是逻辑可信的"
+                  description="LVR 0.004%，行业 26.1%。每条回答都可沿先修链路追溯，不存在跨级跳跃。路径的每一步都有逻辑依据，而不是统计猜测。"
+                  delay={0.2}
+                />
+                <PillarCard
+                  number={2}
+                  title="路径是属于你的"
+                  description="实时画像追踪，每人专属路径。不是给所有人同一条路，是找到这个人真正缺的那一步。每次答题后路径自动更新。"
+                  delay={0.5}
+                />
+              </div>
+
+              {/* 底部 CTA */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 }}
+                className="mt-10 text-center"
+              >
+                <div className="inline-flex items-center gap-2 px-5 py-2 bg-blue-50 rounded-full text-blue-700 text-sm font-medium mb-6">
+                  不是猜得更准，是路径对了，而且是你自己的路径。
+                </div>
+                <div>
+                  <button
+                    onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                    className="px-10 py-3.5 bg-zx-primary text-white rounded-xl font-semibold text-base
+                               hover:bg-zx-primary/90 transition-all duration-200
+                               shadow-xl shadow-zx-primary/25 hover:shadow-2xl hover:shadow-zx-primary/30
+                               active:scale-95"
+                  >
+                    了解知序
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
