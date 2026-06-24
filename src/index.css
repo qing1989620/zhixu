@@ -24,8 +24,8 @@ body {
 
 /* 选中颜色 */
 ::selection {
-  background-color: rgba(37, 99, 235, 0.15);
-  color: #1a2744;
+  background-color: rgba(99, 102, 241, 0.15);
+  color: #111827;
 }
 
 /* 滚动条 */
