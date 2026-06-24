@@ -32,8 +32,8 @@ export const personalizedPath = [
 
 // 节点状态颜色映射
 export const statusConfig = {
-  ok:     { color: '#16a34a', bg: '#dcfce7', label: '稳固掌握', icon: '✓' },
-  weak:   { color: '#d97706', bg: '#fef3c7', label: '掌握不稳', icon: '!' },
-  failed: { color: '#dc2626', bg: '#fee2e2', label: '明显缺口', icon: '✗' },
-  locked: { color: '#9ca3af', bg: '#f3f4f6', label: '未解锁',   icon: '—' },
+  ok:     { color: '#22C55E', bg: '#ECFDF3', label: '稳固掌握', icon: '✓' },
+  weak:   { color: '#F59E0B', bg: '#FFFBEB', label: '掌握不稳', icon: '!' },
+  failed: { color: '#EF4444', bg: '#FEF2F2', label: '明显缺口', icon: '✗' },
+  locked: { color: '#9CA3AF', bg: '#F3F4F6', label: '未解锁',   icon: '—' },
 }
