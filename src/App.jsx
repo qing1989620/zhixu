@@ -24,7 +24,7 @@ function TopBar({ currentScene, totalScenes }) {
     <div className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-zx-border">
       <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-zx-primary flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-zx-brand flex items-center justify-center">
             <span className="text-white text-sm font-bold">知</span>
           </div>
           <span className="text-sm font-semibold text-zx-primary">知序 Demo</span>
@@ -38,10 +38,10 @@ function TopBar({ currentScene, totalScenes }) {
                 key={scene.id}
                 className={`w-2 h-2 rounded-full transition-all duration-300 ${
                   i === currentScene
-                    ? 'bg-blue-600 scale-125'
+                    ? 'bg-zx-brand scale-125'
                     : i < currentScene
-                      ? 'bg-green-400'
-                      : 'bg-gray-300'
+                      ? 'bg-zx-brandSoft'
+                      : 'bg-zx-border'
                 }`}
               />
             ))}
@@ -54,7 +54,7 @@ function TopBar({ currentScene, totalScenes }) {
       {/* 进度条 */}
       <div className="h-0.5 bg-gray-100">
         <motion.div
-          className="h-full bg-gradient-to-r from-blue-600 to-indigo-600"
+          className="h-full bg-gradient-to-r from-zx-brand to-zx-brandEnd"
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.5, ease: 'easeInOut' }}
         />
@@ -135,7 +135,7 @@ export default function App() {
       </div>
 
       {/* 底部版权 */}
-      <footer className="py-8 text-center text-xs text-zx-muted border-t border-zx-border bg-white">
+      <footer className="py-8 text-center text-xs text-zx-muted border-t border-zx-border bg-zx-surface">
         <p>知序 · 让学习路径可见</p>
         <p className="mt-1">Demo v1.2 · 演示用途，数据为虚构</p>
       </footer>
